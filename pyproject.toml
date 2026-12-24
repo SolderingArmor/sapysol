@@ -1,26 +1,66 @@
-[tool.poetry]
+[project]
 name = "sapysol"
-version = "0.6.0"
-description = "SuperArmor's Solana Python wrapper."
-authors = ["Anton Platonov <anton@platonov.io>"]
-license = "MIT"
+version = "1.0.0"
+description = "Solana for Python with little code: wallets, tokens, swaps, many wallets at once, and any program by its IDL. Sync and async."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Anton Platonov", email = "anton@platonov.io" }]
+requires-python = ">=3.11"
+keywords = ["solana", "wallet", "jupiter", "spl-token", "anchor", "idl"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+dependencies = [
+    "solana>=0.42,<0.43",  # minor versions of solana-py remove things: 0.40 dropped the sync client
+    "solders>=0.29,<0.30",
+    "httpx2>=2.10",        # for Jupiter's HTTP API; solana-py uses it as well
+    "mnemonic>=0.21",      # checks seed phrases, so that a typo does not open an empty wallet
+]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-requests = "^2.31.0"
-pytest = "^8.1.1"
-base58 = "^2.1.1"
-solana = "^0.33.0"
-anchorpy = "^0.20.0"
-typer = "^0.12.0"
-ipython = "^8.23.0"
-autoflake = "^2.3.1"
-black = "^24.3.0"
-genpy = "^2022.1"
-pybip39 = "^0.1.0"
+[project.urls]
+Repository = "https://github.com/SolderingArmor/sapysol"
 
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1", "pytest-xdist>=3", "mypy>=1.13", "ruff>=0.8"]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/sapysol", "tests", "scripts", "examples"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sapysol"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_functions = ["Test*"]
+python_classes = []
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "validator: needs solana-test-validator",
+    "mainnet_fork: needs surfpool and the internet; run with SAPYSOL_FORK=1",
+]
+
+[tool.mypy]
+strict = true
+mypy_path = "src:tests"
+explicit_package_bases = true
+enable_error_code = ["unused-awaitable", "unused-coroutine"]  # finds a forgotten await
+files = ["src/sapysol", "scripts", "examples", "tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/_sync/**" = ["I"]  # generated, in the order of the async version
+"tests/syncTests/**" = ["I"]
