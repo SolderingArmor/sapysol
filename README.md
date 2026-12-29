@@ -718,9 +718,7 @@ SAPYSOL_FORK=1 uv run pytest -n 3 -k test_fork  # protocols on a local copy of m
 
 ## Support
 
-If sapysol saves you time, you can support it with SOL or any token on Solana:
-
-`SAxxD7JGPQWqDihYDfD6mFp7JWz5xGrf9RXmE4BJWTS`
+If sapysol saves you time, you can [buy me a coffee](https://buymeacoffee.com/superarmor).
 
 ## License
 
